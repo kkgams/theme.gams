@@ -1,0 +1,120 @@
+@layer theme {
+    :root {
+        --base-bg: #0c1014;
+        --surface: #141a20;
+        --surface-elevated: #202933;
+        --base-border: #43515f;
+        --base-text: #e0e6eb;
+        --base-text-muted: #a1afbb;
+        --base-ink: #0c1014;
+        --accent: #e4ae68;
+        --info: #8eb7c6;
+        --radius-sm: 2px;
+        --radius-md: 3px;
+        --resize-handle-bg: #34404b;
+        --resize-handle-hover-shadow: none;
+        --code-editor-bg: #10161c;
+        --code-editor-border: var(--base-border);
+        --code-editor-text: var(--base-text);
+        --code-editor-caret: var(--accent);
+        --code-editor-placeholder: var(--base-text-muted);
+        --code-token-comment: var(--base-text-muted);
+        --code-token-string: #a5bd9d;
+        --code-token-number: #e4ae68;
+        --code-token-keyword: #aeb1cf;
+        --code-token-operator: var(--info);
+        --nightshift-header:
+            url("data:image/png;base64,{{header-grain}}") left center / 48px 32px repeat-x,
+            linear-gradient(#27313b, #191f26);
+    }
+
+    view-area {
+        padding: calc(0.5 * var(--resize-handle-size));
+    }
+
+    view-area::before {
+        content: "";
+        position: absolute;
+        inset: calc(0.5 * var(--resize-handle-size));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        pointer-events: none;
+    }
+
+    view-area::part(header),
+    view-popup::part(header) {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-inline-size: 0;
+        min-block-size: 36px;
+        padding-inline: var(--space-3);
+        border: 0;
+        border-bottom: var(--header-border);
+        background: var(--nightshift-header);
+        box-shadow: inset 0 1px rgb(225 238 249 / 0.12);
+    }
+
+    view-area::part(view-select) {
+        flex: 0 0 auto;
+        min-inline-size: 0;
+        max-inline-size: 50%;
+        padding-inline-start: var(--space-3);
+        border: 1px solid var(--border);
+        border-inline-start: 2px solid var(--accent);
+        border-radius: var(--radius-sm);
+        background-color: var(--base-bg);
+        color: var(--text);
+        color-scheme: dark;
+        font-family: var(--font-mono);
+        font-size: var(--font-sm);
+    }
+
+    view-area::part(view-select):hover {
+        background-color: var(--surface-hover);
+    }
+
+    view-area > :not([slot]) {
+        background-color: var(--surface);
+    }
+
+    view-area [slot="header-controls"] {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    view-popup::part(container) {
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
+    }
+
+    :where(button, input, select, textarea):focus-visible,
+    view-area::part(view-select):focus-visible,
+    view-popup::part(close):focus-visible {
+        outline: 2px solid var(--border-focus);
+        outline-offset: -2px;
+    }
+
+    @media (forced-colors: none) {
+        :where(input[type="range"], input[type="checkbox"], input[type="radio"]) {
+            accent-color: var(--intent);
+        }
+    }
+
+    [aria-selected="true"]:not(:disabled, [aria-disabled="true"]):hover {
+        background: color-mix(in oklab, var(--intent), var(--surface) 73%);
+        color: var(--intent-soft-fg);
+    }
+
+    view-area > :not([slot]) > footer,
+    main > footer {
+        padding: var(--space-2) var(--space-3);
+        border-top: 1px solid var(--border);
+        background: var(--surface-elevated);
+    }
+
+    footer > output {
+        font-family: var(--font-mono);
+        font-size: var(--font-sm);
+    }
+}

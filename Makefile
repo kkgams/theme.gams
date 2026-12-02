@@ -7,6 +7,8 @@ CODECRAFT_SLICES := $(addprefix src/art/codecraft/,$(addsuffix .png,\
 	$(foreach face,btn btn-or,$(foreach state,n h p,$(addprefix $(face)-$(state)-,l m r)))))
 CODECRAFT_ART := $(CODECRAFT_SLICES) src/art/codecraft/baguette-9slice.png
 CODECRAFT_CSS := build.nosync/themes/codecraft.css
+NIGHTSHIFT_CSS := build.nosync/themes/nightshift.css
+GENERATED_CSS := $(CODECRAFT_CSS) $(NIGHTSHIFT_CSS)
 ZIP_FILES := README.md LICENSE NOTICE licenses/98.css.MIT.txt licenses/world-of-codecraft.MIT.txt src/themes/the98.css src/themes/orange.css $(CODECRAFT_ART)
 export TMPDIR := $(abspath build.nosync/tmp)
 export PYTHONPYCACHEPREFIX := $(abspath build.nosync/pycache)
@@ -26,15 +28,18 @@ WIKI_ENGINE := $(abspath build.nosync/wiki-$(WIKI_VERSION))
 .PHONY: package clean open serve-docs validate-docs build-docs docs
 package: build.nosync/SHA256SUMS build.nosync/theme.gams.zip
 
-$(CODECRAFT_CSS): src/themes/codecraft.css.in $(CODECRAFT_SLICES) Makefile
-	@mkdir -p "$(@D)"
-	$(PYTHON) -c 'from base64 import b64encode; from pathlib import Path; import re, sys; images = {p.stem: b64encode(p.read_bytes()).decode() for p in map(Path, sys.argv[2:])}; print(re.sub(r"\{\{([a-z-]+)\}\}", lambda m: images[m[1]], Path(sys.argv[1]).read_text()), end="")' "$<" $(CODECRAFT_SLICES) > "$@"
+$(CODECRAFT_CSS): $(CODECRAFT_SLICES)
+$(NIGHTSHIFT_CSS): src/art/nightshift/header-grain.png
 
-build.nosync/theme.gams.zip: $(ZIP_FILES) $(CODECRAFT_CSS) Makefile | build.nosync/tmp
+$(GENERATED_CSS): build.nosync/themes/%.css: src/themes/%.css.in Makefile
+	@mkdir -p "$(@D)"
+	$(PYTHON) -c 'from base64 import b64encode; from pathlib import Path; import re, sys; images = {p.stem: b64encode(p.read_bytes()).decode() for p in map(Path, sys.argv[2:])}; print(re.sub(r"\{\{([a-z-]+)\}\}", lambda m: images[m[1]], Path(sys.argv[1]).read_text()), end="")' "$(filter %.css.in,$^)" $(filter %.png,$^) > "$@"
+
+build.nosync/theme.gams.zip: $(ZIP_FILES) $(GENERATED_CSS) Makefile | build.nosync/tmp
 	rm -f "$@"
 	cd src && zip -q -X "../$@" $(patsubst src/%,%,$(filter src/%,$(ZIP_FILES)))
 	zip -q -X "$@" $(filter-out src/%,$(ZIP_FILES))
-	cd build.nosync && zip -q -X "../$@" "$(patsubst build.nosync/%,%,$(CODECRAFT_CSS))"
+	cd build.nosync && zip -q -X "../$@" $(patsubst build.nosync/%,%,$(GENERATED_CSS))
 
 build.nosync/SHA256SUMS: build.nosync/theme.gams.zip
 	cd build.nosync && shasum -a 256 theme.gams.zip > SHA256SUMS
@@ -61,7 +66,7 @@ tools/gams.app: | build.nosync/tmp
 		mv "$$stage/unpacked" tools/gams-release-notices; \
 		mv "$$stage/GAMS.app" "$@"
 
-open: $(GAMS_CONFIG) $(if $(filter gams_codecraft.json,$(notdir $(GAMS_CONFIG))),$(CODECRAFT_CSS)) tools/gams.app
+open: $(GAMS_CONFIG) $(filter $(patsubst gams_%.json,build.nosync/themes/%.css,$(notdir $(GAMS_CONFIG))),$(GENERATED_CSS)) tools/gams.app
 	GAMS_APP_CWD="$(CURDIR)" GAMS_CONFIG="$(GAMS_CONFIG)" ./tools/gams.app/Contents/MacOS/gams
 
 build.nosync/tmp:
