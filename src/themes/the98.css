@@ -1120,12 +1120,16 @@
         padding: 0;
     }
 
-    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="false"].success {
+    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"] {
+        vertical-align: middle;
+    }
+
+    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="false"]:is(.success, .warning) {
         background: color-mix(in srgb, var(--intent) 33%, var(--button-highlight));
         color: var(--intent-soft-fg);
     }
 
-    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="false"].success:hover {
+    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="false"]:is(.success, .warning):not([aria-disabled="true"]):hover {
         background: color-mix(in srgb, var(--intent) 24%, var(--button-highlight));
     }
 
