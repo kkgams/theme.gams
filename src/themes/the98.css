@@ -1120,6 +1120,15 @@
         padding: 0;
     }
 
+    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="false"].success {
+        background: color-mix(in srgb, var(--intent) 33%, var(--button-highlight));
+        color: var(--intent-soft-fg);
+    }
+
+    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="false"].success:hover {
+        background: color-mix(in srgb, var(--intent) 24%, var(--button-highlight));
+    }
+
     /* Match row selection, but highlight only the chosen record cell. */
     table[role="grid"] > tbody > tr > td[role="gridcell"][aria-selected="true"] {
         color: #fff;
