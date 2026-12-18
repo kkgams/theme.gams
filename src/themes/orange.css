@@ -296,6 +296,19 @@
         border: 1px solid var(--border);
     }
 
+    table[data-layout="separate"][role="grid"] > tbody > tr > td[role="gridcell"] {
+        vertical-align: middle;
+
+        &[aria-selected="false"]:is(.success, .warning) {
+            background: var(--intent-soft-bg);
+            color: var(--intent-soft-fg);
+
+            &:not([aria-disabled="true"]):hover {
+                background: color-mix(in oklab, var(--intent), var(--surface) 73%);
+            }
+        }
+    }
+
     /* Column selection is a tint; pressed headers use button relief below. */
     col[aria-selected="true"],
     th[scope="col"][role="button"][aria-selected="true"] {
